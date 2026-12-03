@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alphabet Support Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --gcp-blue: #1a73e8;
+      --gcp-blue-hover: #1765cc;
+      --gcp-gray-bg: #f8f9fa;
+      --gcp-gray-border: #dadce0;
+      --gcp-gray-text: #5f6368;
+      --gcp-dark-text: #202124;
+      --gcp-white: #ffffff;
+      --gcp-green: #34a853;
+      --gcp-yellow: #fbbc04;
+      --gcp-red: #ea4335;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Google Sans', 'Roboto', sans-serif;
+      background: var(--gcp-gray-bg);
+      color: var(--gcp-dark-text);
+      line-height: 1.5;
+      padding: 16px;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .app { max-width: 1440px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; flex-shrink: 0;
+      background: var(--gcp-white); padding: 12px 24px;
+      border-radius: 8px; border: 1px solid var(--gcp-gray-border);
+      gap: 16px; flex-wrap: wrap;
+    }
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-icon { color: var(--gcp-blue); font-size: 24px; }
+    .logo-text { font-weight: 500; font-size: 20px; color: var(--gcp-dark-text); }
+    .logo-text span { color: var(--gcp-gray-text); font-weight: 400; }
+    .header-actions { display: flex; align-items: center; gap: 12px; position: relative; }
+    .email-btn {
+      padding: 8px 16px; border-radius: 4px; font-weight: 500; font-size: 14px;
+      border: 1px solid var(--gcp-gray-border); cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--gcp-white); color: var(--gcp-dark-text);
+      font-family: 'Google Sans', sans-serif;
+    }
+    .email-btn:hover { background: var(--gcp-gray-bg); }
+    .role-switch {
+      display: flex; background: var(--gcp-gray-bg); padding: 2px;
+      border-radius: 8px; border: 1px solid var(--gcp-gray-border);
+      align-items: center; gap: 2px;
+    }
+    .role-btn {
+      padding: 6px 16px; border-radius: 6px; border: none; background: transparent;
+      font-weight: 500; font-size: 14px; color: var(--gcp-gray-text);
+      cursor: pointer; font-family: 'Google Sans', sans-serif;
+    }
+    .role-btn.active {
+      background: var(--gcp-white); color: var(--gcp-blue);
+      box-shadow: 0 1px 2px rgba(60,64,67,0.3);
+    }
+    .live-indicator {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 500; color: var(--gcp-gray-text);
+      padding: 0 12px; border-right: 1px solid var(--gcp-gray-border);
+      margin-right: 6px; text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gcp-green); }
+    .live-dot.syncing { background: var(--gcp-yellow); }
+
+    /* Notification bell */
+    .bell-wrap { position: relative; }
+    .bell-btn {
+      position: relative; width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid var(--gcp-gray-border); background: var(--gcp-white);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--gcp-gray-text); font-size: 16px;
+    }
+    .bell-btn:hover { background: var(--gcp-gray-bg); }
+    .bell-badge {
+      position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px;
+      background: var(--gcp-red); color: #fff; border-radius: 9px;
+      font-size: 11px; font-weight: 700; display: none;
+      align-items: center; justify-content: center; padding: 0 4px;
+    }
+    .bell-badge.show { display: flex; }
+    .notif-panel {
+      position: absolute; top: 50px; right: 0; width: 360px;
+      background: var(--gcp-white); border: 1px solid var(--gcp-gray-border);
+      border-radius: 8px; box-shadow: 0 8px 24px rgba(60,64,67,0.25);
+      display: none; flex-direction: column; max-height: 480px; z-index: 200;
+    }
+    .notif-panel.show { display: flex; }
+    .notif-header {
+      padding: 12px 16px; border-bottom: 1px solid var(--gcp-gray-border);
+      font-weight: 500; font-size: 14px; display: flex; justify-content: space-between;
+    }
+    .notif-list { overflow-y: auto; max-height: 420px; }
+    .notif-item {
+      padding: 12px 16px; border-bottom: 1px solid #f1f3f4; cursor: pointer;
+      font-size: 13px;
+    }
+    .notif-item:hover { background: var(--gcp-gray-bg); }
+    .notif-item .notif-title { font-weight: 500; margin-bottom: 4px; }
+    .notif-item .notif-meta { color: var(--gcp-gray-text); font-size: 12px; }
+    .notif-empty { padding: 24px 16px; color: var(--gcp-gray-text); text-align: center; font-size: 13px; }
+
+    .main-grid {
+      display: grid; grid-template-columns: 360px 1fr;
+      gap: 16px; flex: 1; min-height: 0;
+    }
+    .ticket-panel {
+      background: var(--gcp-white); border-radius: 8px;
+      border: 1px solid var(--gcp-gray-border);
+      display: flex; flex-direction: column; overflow: hidden; min-height: 0;
+    }
+    .panel-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--gcp-gray-border);
+      display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+    }
+    .panel-header h2 { font-size: 14px; font-weight: 500; }
+    .badge-count {
+      background: var(--gcp-gray-bg); padding: 2px 8px; border-radius: 12px;
+      font-size: 12px; font-weight: 500; color: var(--gcp-gray-text);
+    }
+    .ticket-list { flex: 1; overflow-y: auto; padding: 8px; min-height: 0; }
+    .ticket-item {
+      padding: 12px 16px; border-radius: 8px; margin-bottom: 4px;
+      cursor: pointer; border-left: 3px solid transparent;
+    }
+    .ticket-item:hover { background: var(--gcp-gray-bg); }
+    .ticket-item.active { background: #e8f0fe; border-left-color: var(--gcp-blue); }
+    .ticket-item .ticket-subject {
+      font-weight: 500; font-size: 14px; margin-bottom: 4px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ticket-item .ticket-subject span:first-child {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ticket-meta {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--gcp-gray-text);
+    }
+    .status-badge {
+      font-size: 11px; padding: 2px 8px; border-radius: 4px;
+      font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; flex-shrink: 0;
+    }
+    .status-open { background: #e6f4ea; color: #137333; }
+    .status-closed { background: #f1f3f4; color: #5f6368; }
+    .status-reopened { background: #fef7e0; color: #b06000; }
+    .chat-panel {
+      background: var(--gcp-white); border-radius: 8px;
+      border: 1px solid var(--gcp-gray-border);
+      display: flex; flex-direction: column; overflow: hidden; min-height: 0;
+    }
+    .chat-header {
+      padding: 16px 24px; border-bottom: 1px solid var(--gcp-gray-border);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; flex-shrink: 0;
+    }
+    .chat-title {
+      font-weight: 500; font-size: 16px;
+      display: flex; align-items: center; gap: 12px; min-width: 0;
+    }
+    .chat-title #chatSubject {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 400px;
+    }
+    .chat-title .ticket-id {
+      font-size: 12px; background: var(--gcp-gray-bg);
+      padding: 2px 8px; border-radius: 4px;
+      color: var(--gcp-gray-text); font-weight: 500; flex-shrink: 0;
+    }
+    .action-buttons { display: flex; gap: 8px; }
+    .btn {
+      padding: 8px 16px; border-radius: 4px; font-weight: 500; font-size: 14px;
+      border: 1px solid var(--gcp-gray-border); cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--gcp-white); color: var(--gcp-dark-text);
+      font-family: 'Google Sans', sans-serif;
+    }
+    .btn-primary { background: var(--gcp-blue); color: white; border: none; }
+    .btn-primary:hover { background: var(--gcp-blue-hover); }
+    .btn-outline:hover { background: var(--gcp-gray-bg); }
+    .btn-success { background: var(--gcp-green); color: #fff; border: none; }
+    .btn-danger  { background: var(--gcp-red);   color: #fff; border: none; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 24px;
+      background: var(--gcp-gray-bg);
+      display: flex; flex-direction: column; gap: 16px; min-height: 0;
+      scroll-behavior: smooth;
+    }
+    .message-row { display: flex; width: 100%; }
+    .message-row.mine { justify-content: flex-end; }
+    .message-row.theirs { justify-content: flex-start; }
+    .message-bubble {
+      max-width: 70%; padding: 12px 16px; border-radius: 8px;
+      font-size: 14px; color: var(--gcp-dark-text);
+      word-wrap: break-word; word-break: break-word;
+      line-height: 1.5; font-family: 'Roboto', sans-serif;
+    }
+    .message-row.theirs .message-bubble {
+      background: var(--gcp-white); border: 1px solid var(--gcp-gray-border);
+      border-radius: 8px 8px 8px 0;
+    }
+    .message-row.mine .message-bubble {
+      background: var(--gcp-blue); color: white;
+      border-radius: 8px 8px 0 8px;
+    }
+    .message-sender { font-size: 11px; font-weight: 500; margin-bottom: 4px; }
+    .message-row.theirs .message-sender { color: var(--gcp-gray-text); }
+    .message-row.mine .message-sender { color: rgba(255,255,255,0.8); }
+    .message-text { white-space: pre-wrap; word-wrap: break-word; }
+    .message-time { font-size: 11px; margin-top: 4px; text-align: right; }
+    .message-row.theirs .message-time { color: var(--gcp-gray-text); }
+    .message-row.mine .message-time { color: rgba(255,255,255,0.7); }
+    .reply-box {
+      padding: 16px 24px 20px 24px;
+      border-top: 1px solid var(--gcp-gray-border);
+      background: var(--gcp-white); flex-shrink: 0;
+    }
+    .reply-input-area { display: flex; gap: 8px; align-items: flex-end; }
+    .reply-input-area textarea {
+      flex: 1; padding: 10px 14px; border-radius: 4px;
+      border: 1px solid var(--gcp-gray-border);
+      font-family: 'Roboto', sans-serif; font-size: 14px;
+      resize: none; outline: none; min-height: 44px; max-height: 120px;
+    }
+    .reply-input-area textarea:focus { border-color: var(--gcp-blue); box-shadow: 0 0 0 1px var(--gcp-blue); }
+    .reply-input-area button {
+      height: 44px; min-width: 44px; padding: 0 16px; border-radius: 4px;
+      background: var(--gcp-blue); color: white; border: none;
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: 'Google Sans', sans-serif;
+    }
+    .reply-input-area button:hover { background: var(--gcp-blue-hover); }
+    .reply-input-area button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 60px 20px; text-align: center;
+      color: var(--gcp-gray-text); gap: 12px; flex: 1;
+    }
+    .empty-state i { font-size: 40px; color: var(--gcp-gray-border); }
+    .empty-state h3 { font-weight: 500; font-size: 16px; color: var(--gcp-dark-text); }
+    .empty-state p { font-size: 14px; }
+    .loading-screen {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 60px 20px; gap: 16px;
+    }
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid var(--gcp-gray-border);
+      border-top-color: var(--gcp-blue); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .error-message {
+      background: #fce8e6; border: 1px solid #f28b82; color: #c5221f;
+      padding: 12px 16px; border-radius: 4px; font-weight: 500;
+      margin-bottom: 16px; font-size: 14px;
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(32, 33, 36, 0.6);
+      display: none; align-items: center; justify-content: center;
+      z-index: 1000; padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--gcp-white); border-radius: 8px;
+      width: 100%; max-width: 560px;
+      box-shadow: 0 8px 24px rgba(60,64,67,0.3);
+      overflow: hidden; display: flex; flex-direction: column; max-height: 90vh;
+    }
+    .modal-header { padding: 24px 24px 16px 24px; border-bottom: 1px solid var(--gcp-gray-border); }
+    .modal-header h3 { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+    .modal-header p { font-size: 14px; color: var(--gcp-gray-text); }
+    .modal-body { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 500; }
+    .form-group label .required { color: var(--gcp-red); }
+    .form-group input,
+    .form-group textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid var(--gcp-gray-border); border-radius: 4px;
+      font-family: 'Roboto', sans-serif; font-size: 14px;
+      outline: none; resize: vertical;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--gcp-blue); box-shadow: 0 0 0 1px var(--gcp-blue); }
+    .form-group textarea { min-height: 120px; }
+    .modal-footer {
+      padding: 16px 24px; border-top: 1px solid var(--gcp-gray-border);
+      display: flex; justify-content: flex-end; gap: 12px;
+      background: var(--gcp-gray-bg);
+    }
+    .proposal-box {
+      border: 1px solid var(--gcp-gray-border); border-radius: 6px;
+      padding: 12px; font-size: 13px; background: var(--gcp-gray-bg);
+    }
+    .proposal-box .row { display: flex; justify-content: space-between; padding: 3px 0; }
+    .proposal-box .row b { color: var(--gcp-gray-text); font-weight: 500; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #bdc1c6; }
+    @media (max-width: 900px) {
+      body { padding: 8px; height: auto; overflow: auto; }
+      .main-grid { grid-template-columns: 1fr; }
+      .ticket-list { max-height: 300px; }
+      .chat-title #chatSubject { max-width: 180px; }
+      .message-bubble { max-width: 85%; }
+      .app { height: auto; }
+      .live-indicator { display: none; }
+      .notif-panel { width: calc(100vw - 40px); right: -10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <div id="loadingContainer" class="loading-screen">
+      <div class="spinner"></div>
+      <p style="color:#5f6368; font-weight:400;">Loading Alphabet Support Portal...</p>
+    </div>
+
+    <div id="mainContainer" style="display: none; flex: 1; flex-direction: column; min-height: 0;">
+      <div class="header">
+        <div class="logo-area">
+          <div class="logo-icon"><i class="fas fa-cloud"></i></div>
+          <div class="logo-text">Alphabet <span>Support Portal</span></div>
+        </div>
+        <div class="header-actions">
+          <button class="email-btn" id="emailUsBtn"><i class="fas fa-envelope"></i> Email Us</button>
+
+          <!-- Notification bell -->
+          <div class="bell-wrap">
+            <button class="bell-btn" id="bellBtn" title="Call proposals">
+              <i class="fas fa-bell"></i>
+              <span class="bell-badge" id="bellBadge">0</span>
+            </button>
+            <div class="notif-panel" id="notifPanel">
+              <div class="notif-header">
+                <span>Call Proposals</span>
+                <button id="notifCloseBtn" style="border:none;background:transparent;cursor:pointer;color:#5f6368;"><i class="fas fa-times"></i></button>
+              </div>
+              <div class="notif-list" id="notifList"></div>
+            </div>
+          </div>
+
+          <div class="role-switch">
+            <div class="live-indicator" id="liveIndicator">
+              <span class="live-dot" id="liveDot"></span>
+              <span id="liveText">Live</span>
+            </div>
+            <button class="role-btn" id="roleCustomerBtn" data-role="customer">
+              <i class="fas fa-user"></i> Customer
+            </button>
+            <button class="role-btn active" id="roleCsrBtn" data-role="csr">
+              <i class="fas fa-headset"></i> Support
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorBox" class="error-message" style="display: none;"></div>
+
+      <div class="main-grid">
+        <div class="ticket-panel">
+          <div class="panel-header">
+            <h2><i class="fas fa-ticket-alt" style="margin-right: 8px; color: #5f6368;"></i>Cases</h2>
+            <span class="badge-count" id="ticketCount">0</span>
+          </div>
+          <div class="ticket-list" id="ticketList"></div>
+          <div style="padding: 12px 16px; border-top: 1px solid #dadce0;">
+            <button class="btn btn-primary" id="newTicketBtn" style="width: 100%; justify-content: center;">
+              <i class="fas fa-plus"></i> Create Case
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-panel" id="chatPanel">
+          <div id="chatPlaceholder" class="empty-state">
+            <i class="fas fa-comments"></i>
+            <h3>No case selected</h3>
+            <p>Select a case from the list to view the conversation.</p>
+          </div>
+          <div id="chatContent" style="display: none; flex-direction: column; height: 100%; min-height: 0;">
+            <div class="chat-header">
+              <div class="chat-title">
+                <span id="chatSubject">Case subject</span>
+                <span class="ticket-id" id="chatTicketId">#—</span>
+                <span id="chatStatusBadge" class="status-badge status-open">Open</span>
+              </div>
+              <div class="action-buttons">
+                <button class="btn btn-outline" id="closeTicketBtn"><i class="fas fa-check"></i> Close</button>
+                <button class="btn btn-outline" id="reopenTicketBtn"><i class="fas fa-redo"></i> Reopen</button>
+              </div>
+            </div>
+            <div class="chat-messages" id="chatMessages"></div>
+            <div class="reply-box">
+              <div class="reply-input-area">
+                <textarea id="replyInput" rows="1" placeholder="Type your reply..."></textarea>
+                <button id="sendReplyBtn" title="Send"><i class="fas fa-paper-plane"></i> Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer email capture modal -->
+  <div class="modal-overlay" id="emailCaptureModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Welcome</h3>
+        <p>Please enter your email so our support team can reach you and schedule calls if needed.</p>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="customerEmailInput">Your email <span class="required">*</span></label>
+          <input type="email" id="customerEmailInput" placeholder="you@example.com" maxlength="120" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="emailCaptureSaveBtn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New ticket modal -->
+  <div class="modal-overlay" id="newTicketModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Create a support case</h3>
+        <p>Describe your issue and our team will assist you.</p>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="ticketSubjectInput">Subject <span class="required">*</span></label>
+          <input type="text" id="ticketSubjectInput" placeholder="Brief summary of the issue" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label for="ticketMessageInput">Description <span class="required">*</span></label>
+          <textarea id="ticketMessageInput" placeholder="Provide detailed information about your issue..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="modalCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="modalSubmitBtn"><i class="fas fa-paper-plane"></i> Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email us modal -->
+  <div class="modal-overlay" id="emailUsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Email Us</h3>
+        <p>Send an email to our support team. Subject will be prefixed with <strong>Google_Support</strong>.</p>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="emailSubjectInput">Subject <span class="required">*</span></label>
+          <input type="text" id="emailSubjectInput" placeholder="Brief subject of your query" maxlength="120" />
+        </div>
+        <div class="form-group">
+          <label for="emailBodyInput">Message <span class="required">*</span></label>
+          <textarea id="emailBodyInput" placeholder="Write your message here..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="emailModalCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="emailModalSubmitBtn"><i class="fas fa-paper-plane"></i> Send Email</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review proposal modal -->
+  <div class="modal-overlay" id="proposalModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Review Call Proposal</h3>
+        <p>Approve, reject, or modify the AI-suggested call. Times are in IST (Asia/Kolkata).</p>
+      </div>
+      <div class="modal-body">
+        <div class="proposal-box" id="proposalBox"></div>
+        <div class="form-group">
+          <label>Proposed date &amp; time (IST)</label>
+          <input type="datetime-local" id="proposalTimeInput" />
+        </div>
+        <div class="form-group">
+          <label>Duration (minutes)</label>
+          <input type="number" id="proposalDurationInput" min="15" max="180" step="15" value="30" />
+        </div>
+        <div class="form-group">
+          <label>Note (optional)</label>
+          <textarea id="proposalNoteInput" style="min-height:60px;" placeholder="Optional note for the event/manager..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger"  id="proposalRejectBtn"><i class="fas fa-times"></i> Reject</button>
+        <button class="btn btn-outline" id="proposalModifyBtn"><i class="fas fa-edit"></i> Modify &amp; Book</button>
+        <button class="btn btn-success" id="proposalApproveBtn"><i class="fas fa-check"></i> Approve &amp; Book</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      let allTickets = [];
+      let allChats = [];
+      let allEmails = [];
+      let allProposals = [];
+      let managerEmail = '';
+      let currentRole = 'csr';
+      let currentTicketId = null;
+      let currentProposal = null;
+      let lastDataHash = '';
+      let pollingInterval = null;
+      let isPolling = false;
+
+      const POLL_MS = 4000;
+
+      const loadingContainer = document.getElementById('loadingContainer');
+      const mainContainer = document.getElementById('mainContainer');
+      const errorBox = document.getElementById('errorBox');
+      const ticketListEl = document.getElementById('ticketList');
+      const ticketCountEl = document.getElementById('ticketCount');
+      const chatPlaceholder = document.getElementById('chatPlaceholder');
+      const chatContent = document.getElementById('chatContent');
+      const chatSubject = document.getElementById('chatSubject');
+      const chatTicketId = document.getElementById('chatTicketId');
+      const chatStatusBadge = document.getElementById('chatStatusBadge');
+      const chatMessages = document.getElementById('chatMessages');
+      const replyInput = document.getElementById('replyInput');
+      const sendReplyBtn = document.getElementById('sendReplyBtn');
+      const closeTicketBtn = document.getElementById('closeTicketBtn');
+      const reopenTicketBtn = document.getElementById('reopenTicketBtn');
+      const newTicketBtn = document.getElementById('newTicketBtn');
+      const emailUsBtn = document.getElementById('emailUsBtn');
+      const roleCustomerBtn = document.getElementById('roleCustomerBtn');
+      const roleCsrBtn = document.getElementById('roleCsrBtn');
+      const liveDot = document.getElementById('liveDot');
+
+      const bellBtn = document.getElementById('bellBtn');
+      const bellBadge = document.getElementById('bellBadge');
+      const notifPanel = document.getElementById('notifPanel');
+      const notifList = document.getElementById('notifList');
+      const notifCloseBtn = document.getElementById('notifCloseBtn');
+
+      const newTicketModal = document.getElementById('newTicketModal');
+      const modalCancelBtn = document.getElementById('modalCancelBtn');
+      const modalSubmitBtn = document.getElementById('modalSubmitBtn');
+      const ticketSubjectInput = document.getElementById('ticketSubjectInput');
+      const ticketMessageInput = document.getElementById('ticketMessageInput');
+
+      const emailUsModal = document.getElementById('emailUsModal');
+      const emailModalCancelBtn = document.getElementById('emailModalCancelBtn');
+      const emailModalSubmitBtn = document.getElementById('emailModalSubmitBtn');
+      const emailSubjectInput = document.getElementById('emailSubjectInput');
+      const emailBodyInput = document.getElementById('emailBodyInput');
+
+      const proposalModal = document.getElementById('proposalModal');
+      const proposalBox = document.getElementById('proposalBox');
+      const proposalTimeInput = document.getElementById('proposalTimeInput');
+      const proposalDurationInput = document.getElementById('proposalDurationInput');
+      const proposalNoteInput = document.getElementById('proposalNoteInput');
+      const proposalApproveBtn = document.getElementById('proposalApproveBtn');
+      const proposalModifyBtn = document.getElementById('proposalModifyBtn');
+      const proposalRejectBtn = document.getElementById('proposalRejectBtn');
+
+      const emailCaptureModal = document.getElementById('emailCaptureModal');
+      const customerEmailInput = document.getElementById('customerEmailInput');
+      const emailCaptureSaveBtn = document.getElementById('emailCaptureSaveBtn');
+
+      // ===== IST date helpers (client) =====
+      function parseAsISTClient(iso) {
+        const s = String(iso || '');
+        if (!s) return new Date(NaN);
+        if (/[Zz]$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+        return new Date(s + '+05:30');
+      }
+      function toLocalDateTimeInput(iso) {
+        const d = parseAsISTClient(iso);
+        if (isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2,'0');
+        const ist = new Date(d.getTime() + (5.5*60*60*1000));
+        return `${ist.getUTCFullYear()}-${pad(ist.getUTCMonth()+1)}-${pad(ist.getUTCDate())}` +
+               `T${pad(ist.getUTCHours())}:${pad(ist.getUTCMinutes())}`;
+      }
+      function formatIST(iso, opts) {
+        const d = parseAsISTClient(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleString('en-IN', Object.assign({ timeZone: 'Asia/Kolkata' }, opts || {}));
+      }
+      function formatISTTime(iso) {
+        return formatIST(iso, { hour: '2-digit', minute: '2-digit', hour12: true });
+      }
+      function formatISTDate(iso) {
+        return formatIST(iso, { month: 'short', day: 'numeric' });
+      }
+
+      // ===== Customer email (persisted per-browser) =====
+      function getStoredCustomerEmail() {
+        try { return localStorage.getItem('alphabet_customer_email') || ''; }
+        catch (e) { return ''; }
+      }
+      function setStoredCustomerEmail(email) {
+        try { localStorage.setItem('alphabet_customer_email', email); } catch (e) {}
+      }
+
+      // ============ SERVER ============
+      function fetchAllData() {
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej).getAllData();
+        });
+      }
+      function serverCreateTicket(subject, initialMessage) {
+        const email = getStoredCustomerEmail();
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej)
+            .createTicket(subject, initialMessage, email);
+        });
+      }
+      function serverAddMessage(ticketId, sender, message) {
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej).addMessage(ticketId, sender, message);
+        });
+      }
+      function serverUpdateTicketStatus(ticketId, newStatus) {
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej).updateTicketStatus(ticketId, newStatus);
+        });
+      }
+      function serverSendEmail(subject, body) {
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej).sendSupportEmail(subject, body);
+        });
+      }
+      function serverSyncEmails() {
+        return new Promise((res) => {
+          google.script.run
+            .withSuccessHandler(res)
+            .withFailureHandler((e) => res({ success: false, error: e.message, added: 0, newEmails: [], newTickets: [] }))
+            .syncEmails();
+        });
+      }
+      function serverApprove(proposalId, duration, note) {
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej)
+            .approveProposal(proposalId, duration, note || '');
+        });
+      }
+      function serverModify(proposalId, time, duration, note) {
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej)
+            .modifyProposal(proposalId, time, duration, note || '');
+        });
+      }
+      function serverReject(proposalId, note) {
+        return new Promise((res, rej) => {
+          google.script.run.withSuccessHandler(res).withFailureHandler(rej)
+            .rejectProposal(proposalId, note || '');
+        });
+      }
+
+      // ============ HELPERS ============
+      function escapeHtml(t) {
+        if (!t) return '';
+        const d = document.createElement('div');
+        d.textContent = t;
+        return d.innerHTML;
+      }
+      function showError(msg) {
+        errorBox.textContent = msg;
+        errorBox.style.display = 'block';
+        setTimeout(() => { errorBox.style.display = 'none'; }, 6000);
+      }
+      function computeHash(tickets, chats, proposals) {
+        const t = tickets.map(x => `${x.id}|${x.status}|${x.lastUpdated}|${x.lastMessage}`).join('§');
+        const c = chats.map(x => `${x.id}|${x.ticketId}|${x.timestamp}`).join('§');
+        const p = proposals.map(x => `${x.proposalId}|${x.status}|${x.proposedTime}|${x.decidedTime}`).join('§');
+        return t + '||' + c + '||' + p;
+      }
+      function isNearBottom(el, threshold = 80) {
+        return (el.scrollHeight - el.scrollTop - el.clientHeight) < threshold;
+      }
+
+      // ============ RENDER: TICKETS ============
+      function renderTicketList() {
+        if (!allTickets.length) {
+          ticketListEl.innerHTML = `<div class="empty-state" style="padding:32px 16px;"><i class="fas fa-ticket-alt"></i><p style="font-size:13px;">No cases yet</p></div>`;
+          ticketCountEl.textContent = '0';
+          return;
+        }
+        const statusOrder = { 'Open': 0, 'Reopened': 1, 'Closed': 2 };
+        const sorted = [...allTickets].sort((a, b) => {
+          const oa = statusOrder[a.status] ?? 3;
+          const ob = statusOrder[b.status] ?? 3;
+          if (oa !== ob) return oa - ob;
+          return parseAsISTClient(b.lastUpdated || b.created) - parseAsISTClient(a.lastUpdated || a.created);
+        });
+
+        ticketCountEl.textContent = sorted.length;
+        ticketListEl.innerHTML = sorted.map(t => {
+          const statusClass = t.status === 'Open' ? 'status-open' : (t.status === 'Closed' ? 'status-closed' : 'status-reopened');
+          const isActive = String(t.id) === String(currentTicketId) ? 'active' : '';
+          const preview = t.lastMessage ? (t.lastMessage.length > 45 ? t.lastMessage.slice(0, 45) + '…' : t.lastMessage) : 'No messages';
+          const isEmail = (t.subject || '').startsWith('Google_Support');
+          const emailTag = isEmail ? ' <i class="fas fa-envelope" style="color:#1a73e8; font-size:11px;" title="Email case"></i>' : '';
+          return `
+            <div class="ticket-item ${isActive}" data-ticket-id="${t.id}">
+              <div class="ticket-subject">
+                <span>${escapeHtml(t.subject)}${emailTag}</span>
+                <span class="status-badge ${statusClass}">${t.status}</span>
+              </div>
+              <div style="font-size: 13px; color: #5f6368; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                ${escapeHtml(preview)}
+              </div>
+              <div class="ticket-meta">
+                <span>${formatISTDate(t.created)}</span>
+                <span>#${t.id}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.ticket-item').forEach(el => {
+          el.addEventListener('click', () => selectTicket(el.dataset.ticketId));
+        });
+      }
+
+      function selectTicket(ticketId) {
+        currentTicketId = ticketId;
+        renderTicketList();
+        renderChatPanel(true);
+      }
+
+      function renderChatPanel(forceScroll = false) {
+        if (!currentTicketId) {
+          chatPlaceholder.style.display = 'flex';
+          chatContent.style.display = 'none';
+          return;
+        }
+        const ticket = allTickets.find(t => String(t.id) === String(currentTicketId));
+        if (!ticket) {
+          chatPlaceholder.style.display = 'flex';
+          chatContent.style.display = 'none';
+          return;
+        }
+
+        chatPlaceholder.style.display = 'none';
+        chatContent.style.display = 'flex';
+
+        chatSubject.textContent = ticket.subject;
+        chatTicketId.textContent = `#${ticket.id}`;
+        const statusClass = ticket.status === 'Open' ? 'status-open' : (ticket.status === 'Closed' ? 'status-closed' : 'status-reopened');
+        chatStatusBadge.className = `status-badge ${statusClass}`;
+        chatStatusBadge.textContent = ticket.status;
+
+        closeTicketBtn.disabled = (ticket.status === 'Closed');
+        reopenTicketBtn.disabled = (ticket.status !== 'Closed');
+
+        const wasNearBottom = isNearBottom(chatMessages);
+        const prevScrollTop = chatMessages.scrollTop;
+        const prevScrollHeight = chatMessages.scrollHeight;
+
+        const mySender = (currentRole === 'customer') ? 'Customer' : 'CSR';
+        const msgs = allChats
+          .filter(c => String(c.ticketId) === String(ticket.id))
+          .sort((a, b) => parseAsISTClient(a.timestamp) - parseAsISTClient(b.timestamp));
+
+        if (!msgs.length) {
+          chatMessages.innerHTML = `<div class="empty-state" style="padding:40px 16px;"><i class="far fa-comment-dots"></i><p style="font-size:13px;">No messages yet</p></div>`;
+          return;
+        }
+
+        chatMessages.innerHTML = msgs.map(m => {
+          const isMine = m.sender === mySender;
+          const rowClass = isMine ? 'mine' : 'theirs';
+          const senderLabel = m.sender === 'Customer' ? 'Customer' : 'Support Agent';
+          return `
+            <div class="message-row ${rowClass}">
+              <div class="message-bubble">
+                <div class="message-sender">${escapeHtml(senderLabel)}</div>
+                <div class="message-text">${escapeHtml(m.message)}</div>
+                <div class="message-time">${formatISTTime(m.timestamp)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (forceScroll || wasNearBottom) {
+          requestAnimationFrame(() => { chatMessages.scrollTop = chatMessages.scrollHeight; });
+        } else {
+          const newScrollHeight = chatMessages.scrollHeight;
+          const diff = newScrollHeight - prevScrollHeight;
+          chatMessages.scrollTop = prevScrollTop + (diff > 0 ? diff : 0);
+        }
+      }
+
+      // ============ RENDER: PROPOSALS / BELL ============
+      // Only Pending proposals are shown. Approved/Modified/Rejected/Escalated vanish.
+      function renderProposals() {
+        const pending = allProposals.filter(p => p.status === 'Pending');
+        if (pending.length > 0) {
+          bellBadge.textContent = pending.length;
+          bellBadge.classList.add('show');
+          bellBtn.style.color = 'var(--gcp-red)';
+        } else {
+          bellBadge.classList.remove('show');
+          bellBtn.style.color = 'var(--gcp-gray-text)';
+        }
+
+        if (!pending.length) {
+          notifList.innerHTML = `<div class="notif-empty">No pending call proposals.</div>`;
+          return;
+        }
+        notifList.innerHTML = pending.map(p => {
+          const t = allTickets.find(x => String(x.id) === String(p.ticketId));
+          return `
+            <div class="notif-item" data-proposal-id="${p.proposalId}">
+              <div class="notif-title">Ticket #${p.ticketId} — ${escapeHtml(t ? t.subject : '(unknown)')}</div>
+              <div class="notif-meta">${formatIST(p.proposedTime, { dateStyle: 'medium', timeStyle: 'short' })} · ${p.durationMin} min</div>
+              <div class="notif-meta" style="margin-top:4px;">${escapeHtml(p.reason || '')}</div>
+            </div>
+          `;
+        }).join('');
+        notifList.querySelectorAll('.notif-item').forEach(el => {
+          el.addEventListener('click', () => openProposalModal(el.dataset.proposalId));
+        });
+      }
+
+      function openProposalModal(proposalId) {
+        const p = allProposals.find(x => String(x.proposalId) === String(proposalId));
+        if (!p) return;
+        currentProposal = p;
+        const ticket = allTickets.find(t => String(t.id) === String(p.ticketId));
+        proposalBox.innerHTML = `
+          <div class="row"><b>Ticket</b><span>#${p.ticketId} — ${escapeHtml(ticket ? ticket.subject : '')}</span></div>
+          <div class="row"><b>Customer</b><span>${escapeHtml(p.customerEmail || '(not captured)')}</span></div>
+          <div class="row"><b>AI time (IST)</b><span>${formatIST(p.proposedTime, { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
+          <div class="row"><b>AI reason</b><span>${escapeHtml(p.reason || '')}</span></div>
+        `;
+        proposalTimeInput.value = toLocalDateTimeInput(p.proposedTime);
+        proposalDurationInput.value = p.durationMin || 30;
+        proposalNoteInput.value = '';
+        proposalModal.classList.add('show');
+        notifPanel.classList.remove('show');
+      }
+      function closeProposalModal() {
+        proposalModal.classList.remove('show');
+        currentProposal = null;
+      }
+
+      async function handleProposalAction(kind) {
+        if (!currentProposal) return;
+        const pid = currentProposal.proposalId;
+        const note = proposalNoteInput.value.trim();
+
+        try {
+          if (kind === 'approve') {
+            const dur = Number(proposalDurationInput.value) || currentProposal.durationMin || 30;
+            await serverApprove(pid, dur, note);
+          } else if (kind === 'modify') {
+            const localTime = proposalTimeInput.value; // "YYYY-MM-DDTHH:MM"
+            if (!localTime) { showError('Please pick a time.'); return; }
+            // Force IST interpretation regardless of the browser's timezone
+            const istIso = (localTime.length === 16 ? localTime + ':00' : localTime) + '+05:30';
+            const dur = Number(proposalDurationInput.value) || 30;
+            await serverModify(pid, istIso, dur, note);
+          } else if (kind === 'reject') {
+            await serverReject(pid, note);
+          }
+          closeProposalModal();
+          await refreshAll();
+        } catch (err) {
+          showError('Action failed: ' + (err.message || 'Unknown error'));
+        }
+      }
+
+      // ============ POLLING ============
+      async function pollOnce() {
+        if (isPolling) return;
+        if (newTicketModal.classList.contains('show') ||
+            emailUsModal.classList.contains('show') ||
+            proposalModal.classList.contains('show') ||
+            emailCaptureModal.classList.contains('show')) return;
+
+        isPolling = true;
+        try {
+          liveDot.classList.add('syncing');
+          const data = await fetchAllData();
+          applyData(data);
+        } catch (err) {
+          console.warn('Poll failed:', err);
+        } finally {
+          isPolling = false;
+          liveDot.classList.remove('syncing');
+        }
+      }
+
+      function applyData(data) {
+        const tickets = data.tickets || [];
+        const chats = data.chats || [];
+        const proposals = data.proposals || [];
+        const newHash = computeHash(tickets, chats, proposals);
+        managerEmail = data.managerEmail || managerEmail;
+
+        if (newHash !== lastDataHash) {
+          allTickets = tickets;
+          allChats = chats;
+          allEmails = data.emails || [];
+          allProposals = proposals;
+          lastDataHash = newHash;
+          renderTicketList();
+          renderChatPanel(false);
+          renderProposals();
+        }
+      }
+
+      async function refreshAll() {
+        const data = await fetchAllData();
+        applyData(data);
+        renderTicketList();
+        renderChatPanel(false);
+        renderProposals();
+      }
+
+      function startPolling() {
+        if (pollingInterval) return;
+        pollingInterval = setInterval(pollOnce, POLL_MS);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) pollOnce();
+        });
+      }
+
+      function stopPolling() {
+        if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
+      }
+
+      // ============ MODALS: TICKET / EMAIL ============
+      function openNewTicketModal() {
+        ticketSubjectInput.value = '';
+        ticketMessageInput.value = '';
+        newTicketModal.classList.add('show');
+        setTimeout(() => ticketSubjectInput.focus(), 50);
+      }
+      function closeNewTicketModal() { newTicketModal.classList.remove('show'); }
+
+      async function submitNewTicket() {
+        const subject = ticketSubjectInput.value.trim();
+        const message = ticketMessageInput.value.trim();
+        if (!subject) { ticketSubjectInput.focus(); showError('Please enter a subject.'); return; }
+        if (!message) { ticketMessageInput.focus(); showError('Please describe your issue.'); return; }
+
+        modalSubmitBtn.disabled = true;
+        modalSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+        try {
+          await serverCreateTicket(subject, message);
+          await refreshAll();
+          if (allTickets.length) {
+            const newest = [...allTickets].sort((a, b) => Number(b.id) - Number(a.id))[0];
+            currentTicketId = newest.id;
+          }
+          closeNewTicketModal();
+          renderTicketList();
+          renderChatPanel(true);
+        } catch (err) {
+          showError('Failed to create case: ' + (err.message || 'Unknown error'));
+        } finally {
+          modalSubmitBtn.disabled = false;
+          modalSubmitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+        }
+      }
+
+      function openEmailModal() {
+        emailSubjectInput.value = '';
+        emailBodyInput.value = '';
+        emailUsModal.classList.add('show');
+        setTimeout(() => emailSubjectInput.focus(), 50);
+      }
+      function closeEmailModal() { emailUsModal.classList.remove('show'); }
+
+      async function submitEmail() {
+        const subject = emailSubjectInput.value.trim();
+        const body = emailBodyInput.value.trim();
+        if (!subject) { emailSubjectInput.focus(); showError('Please enter a subject.'); return; }
+        if (!body) { emailBodyInput.focus(); showError('Please write a message.'); return; }
+
+        emailModalSubmitBtn.disabled = true;
+        emailModalSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+
+        try {
+          await serverSendEmail(subject, body);
+          await refreshAll();
+          closeEmailModal();
+        } catch (err) {
+          showError('Failed to send email: ' + (err.message || 'Unknown error'));
+        } finally {
+          emailModalSubmitBtn.disabled = false;
+          emailModalSubmitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Email';
+        }
+      }
+
+      // ============ ACTIONS ============
+      async function handleSendReply() {
+        const message = replyInput.value.trim();
+        if (!message) return;
+        if (!currentTicketId) { showError('Select a case first.'); return; }
+
+        const ticket = allTickets.find(t => String(t.id) === String(currentTicketId));
+        if (!ticket) return;
+        if (ticket.status === 'Closed') { showError('This case is closed. Reopen it to reply.'); return; }
+
+        sendReplyBtn.disabled = true;
+        replyInput.disabled = true;
+        const prevHeight = replyInput.style.height;
+
+        try {
+          const sender = (currentRole === 'customer') ? 'Customer' : 'CSR';
+          await serverAddMessage(currentTicketId, sender, message);
+          await refreshAll();
+          replyInput.value = '';
+          replyInput.style.height = '';
+          renderChatPanel(true);
+        } catch (err) {
+          showError('Failed to send message: ' + (err.message || 'Unknown error'));
+          replyInput.value = message;
+          replyInput.style.height = prevHeight;
+        } finally {
+          sendReplyBtn.disabled = false;
+          replyInput.disabled = false;
+          replyInput.focus();
+        }
+      }
+
+      async function handleCloseTicket() {
+        if (!currentTicketId) return;
+        const ticket = allTickets.find(t => String(t.id) === String(currentTicketId));
+        if (!ticket || ticket.status === 'Closed') return;
+        try {
+          await serverUpdateTicketStatus(currentTicketId, 'Closed');
+          await refreshAll();
+        } catch (err) { showError('Failed to close case: ' + err.message); }
+      }
+
+      async function handleReopenTicket() {
+        if (!currentTicketId) return;
+        const ticket = allTickets.find(t => String(t.id) === String(currentTicketId));
+        if (!ticket || ticket.status !== 'Closed') return;
+        try {
+          await serverUpdateTicketStatus(currentTicketId, 'Reopened');
+          await refreshAll();
+        } catch (err) { showError('Failed to reopen case: ' + err.message); }
+      }
+
+      // ============ ROLE ============
+      function setRole(role) {
+        currentRole = role;
+        roleCustomerBtn.classList.toggle('active', role === 'customer');
+        roleCsrBtn.classList.toggle('active', role === 'csr');
+        replyInput.placeholder = role === 'customer' ? 'Write a message as Customer...' : 'Write a message as Support...';
+        if (currentTicketId) renderChatPanel(false);
+      }
+
+      // ============ INIT ============
+      async function init() {
+        roleCustomerBtn.addEventListener('click', () => setRole('customer'));
+        roleCsrBtn.addEventListener('click', () => setRole('csr'));
+        sendReplyBtn.addEventListener('click', handleSendReply);
+        closeTicketBtn.addEventListener('click', handleCloseTicket);
+        reopenTicketBtn.addEventListener('click', handleReopenTicket);
+        newTicketBtn.addEventListener('click', openNewTicketModal);
+        emailUsBtn.addEventListener('click', openEmailModal);
+
+        modalCancelBtn.addEventListener('click', closeNewTicketModal);
+        modalSubmitBtn.addEventListener('click', submitNewTicket);
+        newTicketModal.addEventListener('click', (e) => { if (e.target === newTicketModal) closeNewTicketModal(); });
+
+        emailModalCancelBtn.addEventListener('click', closeEmailModal);
+        emailModalSubmitBtn.addEventListener('click', submitEmail);
+        emailUsModal.addEventListener('click', (e) => { if (e.target === emailUsModal) closeEmailModal(); });
+
+        // Bell
+        bellBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          notifPanel.classList.toggle('show');
+        });
+        notifCloseBtn.addEventListener('click', () => notifPanel.classList.remove('show'));
+        document.addEventListener('click', (e) => {
+          if (!notifPanel.contains(e.target) && e.target !== bellBtn && !bellBtn.contains(e.target)) {
+            notifPanel.classList.remove('show');
+          }
+        });
+
+        // Proposal modal
+        proposalApproveBtn.addEventListener('click', () => handleProposalAction('approve'));
+        proposalModifyBtn.addEventListener('click',  () => handleProposalAction('modify'));
+        proposalRejectBtn.addEventListener('click',  () => handleProposalAction('reject'));
+        proposalModal.addEventListener('click', (e) => { if (e.target === proposalModal) closeProposalModal(); });
+
+        // Escape closes
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (newTicketModal.classList.contains('show')) closeNewTicketModal();
+            if (emailUsModal.classList.contains('show')) closeEmailModal();
+            if (proposalModal.classList.contains('show')) closeProposalModal();
+            notifPanel.classList.remove('show');
+          }
+        });
+
+        replyInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendReply(); }
+        });
+        replyInput.addEventListener('input', function() {
+          this.style.height = 'auto';
+          this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Email capture
+        emailCaptureSaveBtn.addEventListener('click', () => {
+          const v = customerEmailInput.value.trim();
+          if (!v || !v.includes('@')) { customerEmailInput.focus(); return; }
+          setStoredCustomerEmail(v);
+          emailCaptureModal.classList.remove('show');
+        });
+
+        try {
+          if (!getStoredCustomerEmail()) {
+            emailCaptureModal.classList.add('show');
+          }
+
+          const data = await fetchAllData();
+          managerEmail = data.managerEmail || '';
+          allTickets = data.tickets || [];
+          allChats = data.chats || [];
+          allEmails = data.emails || [];
+          allProposals = data.proposals || [];
+          lastDataHash = computeHash(allTickets, allChats, allProposals);
+
+          if (allTickets.length) {
+            const openT = allTickets.find(t => t.status === 'Open' || t.status === 'Reopened');
+            currentTicketId = openT ? openT.id : allTickets[0].id;
+          }
+
+          loadingContainer.style.display = 'none';
+          mainContainer.style.display = 'flex';
+
+          renderTicketList();
+          renderChatPanel(true);
+          renderProposals();
+          setRole('csr');
+          startPolling();
+
+          serverSyncEmails().then(() => {
+            refreshAll().catch(() => {});
+          }).catch(() => {});
+        } catch (err) {
+          loadingContainer.innerHTML = `<div class="error-message" style="max-width:500px;">Failed to load data: ${escapeHtml(err.message || 'Unknown error')}. Please refresh.</div>`;
+        }
+      }
+
+      window.addEventListener('beforeunload', stopPolling);
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
